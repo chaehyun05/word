@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>하루 한 장 토익</title>
-<meta name="claude:search" content="토익 초급자를 위한 가벼운 한국어 학습지입니다. 24장마다 개념이나 단어를 먼저 읽고 바로 아래 문제를 풉니다. 답을 누르면 빨간 색연필로 채점되고 다음 문제로 넘어갑니다. 노란 연필 모양 진도 표시가 있습니다. TOEIC worksheet, drill, quiz, vocabulary and grammar.">
+<meta name="claude:search" content="토익 초급자를 위한 가벼운 한국어 학습지입니다. 문법, 단어, 듣기, 읽기, 실전, 계획 탭이 있고, 장마다 개념을 먼저 읽고 바로 아래 문제를 풉니다. 듣기는 영어 음성을 재생하고, 실전은 시간을 잽니다. 답을 누르면 빨간 색연필로 채점되고 다음 문제로 넘어갑니다. 노란 연필 모양 진도 표시가 있습니다. TOEIC worksheet, drill, quiz, listening, reading, vocabulary and grammar.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#201d18);--ink:light-dark(#2b2622,#f6efe2);--mut:light-dark(#6b6259,#bfb4a3);--sun:light-dark(#ffd93b,#5b4708);--pale:light-dark(#fff6cf,#352c14);--red:light-dark(#d9231d,#ff8078);--line:light-dark(#d8cfbf,#524a3d);--btn:light-dark(#2b2622,#ffd93b);--onbtn:light-dark(#fff,#2b2622)}
@@ -23,16 +23,20 @@ header{background:var(--sun)}
 .pen::before{content:"";position:absolute;left:0;right:0;top:44px;border-top:2px dashed var(--ink);opacity:.35}
 #ln{position:absolute;left:0;top:42px;height:5px;border-radius:3px;background:var(--ink);width:0;transition:width .5s}
 #pc{position:absolute;top:0;left:0;width:64px;height:46px;transition:left .5s}
+.main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:760px;margin:0 auto}
+.main button{font:19px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 2px;min-height:48px}
+.main [aria-current=true]{background:var(--bg)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:14px max(16px,calc((100vw - 760px)/2));border-bottom:1.5px solid var(--line)}
 .tabs button{flex:none;width:112px;text-align:left;padding:8px 10px;font-size:14px;line-height:1.35;display:grid;align-content:space-between}
 .tabs [aria-current=true]{background:var(--pale);border-color:var(--ink)}
 .tabs b{font-family:Jua,sans-serif;font-weight:400;font-size:16px;display:flex;justify-content:space-between}.tabs i{font-style:normal;color:var(--red)}
 </style>
-<header class="band"><div class="in">
+<header class="band" style="padding-bottom:0"><div class="in">
 <h1>하루 한 장 토익</h1>
 <p id="prog" style="margin-top:6px"></p>
 <div class="pen" aria-hidden="true"><div id="ln"></div><svg id="pc" viewBox="0 0 64 46"><g transform="rotate(-38 4 44)"><path d="M4 44l13-6v12z" fill="#f3d3a4"/><path d="M4 44l5-2.300v4.600z" fill="#2b2622"/><path d="M17 38h36v4H17z" fill="#ff9d2e"/><path d="M17 42h36v4H17z" fill="#f47c12"/><path d="M17 46h36v4H17z" fill="#cf5f05"/><path d="M53 38h5v12h-5z" fill="#b9bec4"/><path d="M58 38h4q5 6 0 12h-4z" fill="#f28ba0"/></g></svg></div>
-</div></header>
+</div>
+<nav class="main" id="main" aria-label="과목 고르기" style="margin-top:14px"></nav></header>
 <nav class="tabs" id="tabs" aria-label="학습지 고르기"></nav>
 <style>
 .con{background:var(--pale);border-radius:16px;padding:20px clamp(16px,4vw,28px);margin:18px 0 30px}
@@ -50,74 +54,32 @@ header{background:var(--sun)}
 .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ops button{padding:8px 18px;font-size:18px;text-align:left}
 .ops .ok{border:2.500px solid var(--red);font-weight:700}.ops .no2{text-decoration:line-through;color:var(--mut)}
 .fb{margin-top:10px;color:var(--mut)}.fb:empty{display:none}
+.au{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}
+.au button[aria-pressed=true]{background:var(--sun)}
+.au .bar{flex:1 1 120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.au .bar i{display:block;height:100%;width:0;background:var(--red)}
+.ps{white-space:pre-line;border:1.5px solid var(--ink);border-radius:4px;padding:16px 18px;margin:22px 0 6px;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+.scr{background:var(--pale);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:16px}
+.ops.col{display:grid;gap:8px}
+.ops .sel{border:2.500px solid var(--ink);background:var(--pale);font-weight:700}
+.clock{position:sticky;top:0;z-index:2;background:var(--sun);border-radius:0 0 12px 12px;padding:10px 16px;font:22px/1.2 Jua,sans-serif;display:flex;justify-content:space-between}
+.stage{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 18px;padding:18px 0;border-top:1.5px solid var(--line)}
+.stage>b{font:28px/1.15 Jua,sans-serif;color:var(--red);grid-row:span 3}.stage h3{font-size:20px}
+.goal{height:26px;border-radius:13px;background:var(--pale);position:relative;margin:26px 0 34px}
+.goal i{position:absolute;inset:0 auto 0 0;background:var(--sun);border-radius:13px;width:35%}
+.goal span{position:absolute;top:30px;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+@media(max-width:480px){.stage{grid-template-columns:1fr}.main button{font-size:17px}}
 .end{border-top:3px solid var(--ink);padding:24px 0;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .st{font:26px/1.15 Jua,sans-serif;color:var(--red);border:4px solid var(--red);border-radius:50%;width:124px;height:124px;display:grid;place-content:center;text-align:center;transform:rotate(-9deg);flex:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}.pri{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
 </style>
-<main class="band"><div class="in">
+<main class="band"><div class="in" id="plan" hidden></div><div class="in" id="sheet">
 <h2 id="ct" tabindex="-1" style="outline:0;scroll-margin-top:12px"></h2>
 <section class="con"><h3 id="ch">개념</h3><p id="cp"></p><div id="ce"></div></section>
-<h3 style="margin-bottom:12px">문제</h3>
+<h3 id="qh" style="margin-bottom:12px">문제</h3>
 <div id="qs"></div>
 <div class="end"><div class="st" id="st"></div><div style="flex:1 1 260px"><p id="em" aria-live="polite" style="margin-bottom:12px"></p>
 <div class="tools"><button id="nx" class="pri">다음 장</button><button id="fix">틀린 문제 고치기</button><button id="re">이 장 다시 풀기</button><button id="cy">결과 복사</button></div></div></div>
-<p style="font-size:14px;color:var(--mut)">푼 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
+<p style="font-size:14px;color:var(--mut)">듣기 음성은 컴퓨터가 만든 목소리입니다. 푼 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
 </div></main>
-<script src="sheets.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i),K='toeic-sheet-v1';let s={c:0,a:{}},tm=0;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
-const mix=(o,h)=>{o=[...o];for(let k=o.length-1;k>0;k--){h=(h*1103+12345)%65536;const j=(h>>4)%(k+1);[o[k],o[j]]=[o[j],o[k]]}return o};
-const hash=t=>[...t].reduce((h,c)=>(h*31+c.charCodeAt())%65536,7);
-const S=SHEETS.map(x=>{
- if(!x.w)return{...x,q:x.q.map(q=>{const o=q[1].split('|');return{s:q[0],a:o[0],o:mix(o,hash(q[0])),x:q[2]}})};
- const near=(i,k)=>mix(x.w.map((_,j)=>j).filter(j=>j!==i),hash(x.w[i][0])+k).slice(0,2).map(j=>x.w[j][k]);
- return{...x,q:[...x.w.map((w,i)=>({s:w[0]+'의 뜻은?',a:w[1],o:mix([w[1],...near(i,1)],hash(w[0]+'m')),x:w[0]+' = '+w[1]+'.'})),
-  ...x.w.map((w,i)=>({s:w[2],a:w[0],o:mix([w[0],...near(i,0)],hash(w[2])),x:w[3]}))]};
-});
-const key=(c,i)=>S[c].id+'-'+i,ans=(c,i)=>s.a[key(c,i)],good=(c,i)=>ans(c,i)===S[c].q[i].a;
-const tally=c=>{let n=0,g=0;S[c].q.forEach((_,i)=>{if(ans(c,i)){n++;if(good(c,i))g++}});return{n,g,t:S[c].q.length}};
-const hi=t=>t.replace(/\*(.+?)\*/g,'<mark>$1</mark>');
-const pen=ok=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${ok?'M30 5C12 1 2 14 5 27c3 14 23 19 34 8C49 24 42 8 24 6':'M40 5L8 43'}"/></svg>`;
-function head(){
- const T=S.map((_,c)=>tally(c)),d=T.filter(t=>t.n===t.t).length,p=d/S.length;
- $('prog').textContent=`${S.length}장 중 ${d}장 끝냈어요. 개념을 읽고 바로 아래 문제를 풀어 보세요.`;
- $('ln').style.width=p*92+'%';$('pc').style.left=`calc(${p*92}% - 4px)`;
- $('tabs').innerHTML=S.map((x,c)=>`<button data-c="${c}" aria-current="${c===s.c}"><b>${c+1}장 <i>${T[c].n===T[c].t?Math.round(T[c].g/T[c].t*100)+'점':''}</i></b>${x.t}</button>`).join('');
-}
-function qh(c,i){
- const q=S[c].q[i],v=ans(c,i);
- return `<div class="no">${i+1}${v?pen(good(c,i)):''}</div><p class="s">${q.s.replace('___',`<u>${v?q.a:'&emsp;&emsp;&emsp;'}</u>`)}</p><div class="ops">${q.o.map(o=>`<button data-o="${o}" class="${v?o===q.a?'ok':o===v?'no2':'':''}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite">${v?(good(c,i)?'맞았어요. ':`정답은 ${q.a}. `)+q.x:''}</p>`;
-}
-function foot(){
- const t=tally(s.c),d=t.n===t.t,p=Math.round(t.g/t.t*100);
- $('st').innerHTML=d?(p===100?'참<br>잘했어요':p+'점'):t.n+' / '+t.t;
- $('em').textContent=!d?'다 풀면 여기에 점수가 찍혀요.':p===100?'다 맞았어요. 다음 장으로 넘어가세요.':p>=70?'틀린 문제만 고치고 다음 장으로 넘어가세요.':'위의 개념을 한 번 더 읽고 틀린 문제를 고쳐 보세요.';
- $('fix').style.display=t.n>t.g?'':'none';
-}
-function draw(){
- const x=S[s.c];head();$('ct').textContent=(s.c+1)+'장. '+x.t;$('ch').textContent=x.w?'오늘의 단어':'개념';$('cp').textContent=x.p;
- $('ce').innerHTML=x.w?x.w.map(w=>`<div class="wd"><b lang="en">${w[0]}</b> ${w[1]}<p>${w[2].replace('___',`<mark>${w[0]}</mark>`)} ${w[3]}</p></div>`).join(''):x.e.map(e=>`<div class="ex"><span>${hi(e[0])}</span><span>${e[1]}</span></div>`).join('');
- $('qs').innerHTML=x.q.map((_,i)=>`<section class="q" data-i="${i}">${qh(s.c,i)}</section>`).join('');foot();
-}
-function tab(){const b=$('tabs').children[s.c];$('tabs').scrollLeft=b.offsetLeft-$('tabs').offsetLeft-60}
-function go(c){clearTimeout(tm);s.c=c;save();draw();tab();$('ct').scrollIntoView();$('ct').focus({preventScroll:true})}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b)go(+b.dataset.c)};
-$('qs').onclick=e=>{
- const b=e.target.closest('[data-o]');if(!b)return;const el=b.closest('.q'),i=+el.dataset.i;if(ans(s.c,i))return;
- s.a[key(s.c,i)]=b.dataset.o;save();el.innerHTML=qh(s.c,i);const sl=$('tabs').scrollLeft;head();$('tabs').scrollLeft=sl;foot();clearTimeout(tm);
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- tm=setTimeout(()=>{const n=[...document.querySelectorAll('.q')].find(z=>+z.dataset.i>i&&!ans(s.c,+z.dataset.i));(n||$('st')).scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})},good(s.c,i)?1000:3500);
-};
-const clear=f=>{clearTimeout(tm);S[s.c].q.forEach((_,i)=>{if(f(i))delete s.a[key(s.c,i)]});save();draw();tab();const n=[...document.querySelectorAll('.q')].find(z=>!ans(s.c,+z.dataset.i));n&&n.scrollIntoView({block:'center'})};
-$('fix').onclick=()=>clear(i=>!good(s.c,i));$('re').onclick=()=>clear(()=>true);
-$('nx').onclick=()=>go((s.c+1)%S.length);
-$('cy').onclick=async()=>{
- const w=[],l=[];S.forEach((x,c)=>{const t=tally(c);if(!t.n)return;l.push(`${c+1}장 ${x.t}: 푼 ${t.n}문제 중 ${t.g}개 정답`);x.q.forEach((q,i)=>{if(ans(c,i)&&!good(c,i))w.push(`${c+1}장 ${i+1}번 ${q.s} (정답 ${q.a} / 내 답 ${ans(c,i)})`)})});
- try{await navigator.clipboard.writeText('하루 한 장 토익 결과예요.\n'+(l.join('\n')||'아직 푼 문제 없음')+'\n\n틀린 문제:\n'+(w.join('\n')||'없음'));$('em').textContent='복사했어요. Claude 채팅에 붙여 넣으세요.'}catch(e){$('em').textContent='복사가 막혔어요. 화면을 캡처해 주세요.'}
-};
-const start=d=>{let v=d&&d.a?d:null;if(!v)try{v=JSON.parse(localStorage.getItem(K))}catch(e){}if(v&&v.a)s={c:S[v.c]?v.c:0,a:v.a};draw();tab()};
-const h=window.claude?.hot;h?.snapshot?.(()=>s);h?.ready?h.ready(start):start(h?.data);
-}
-</script></body></html>
+<script src="sheets.js"></script><script src="listening.js"></script><script src="reading.js"></script>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,121 @@
+{
+const $=i=>document.getElementById(i),K='toeic-sheet-v1',calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a 답, d 제출한 실전, e 실전 끝나는 시각, at 탭마다 보던 장
+let s={tab:'g',at:{},a:{},d:{},e:{}},tm=0,tick=0,slow=false;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const mix=(o,h)=>{o=[...o];for(let k=o.length-1;k>0;k--){h=(h*1103+12345)%65536;const j=(h>>4)%(k+1);[o[k],o[j]]=[o[j],o[k]]}return o};
+const hash=t=>[...t].reduce((h,c)=>(h*31+c.charCodeAt())%65536,7);
+const one=q=>{const o=q[1].split('|');return{s:q[0],a:o[0],o:mix(o,hash(q[0]+q[1])),x:q[2]}};
+const old=q=>{const o=q[1].split('|');return{s:q[0],a:o[0],o:mix(o,hash(q[0])),x:q[2]}};
+const words=x=>{
+ const near=(i,k)=>mix(x.w.map((_,j)=>j).filter(j=>j!==i),hash(x.w[i][0])+k).slice(0,2).map(j=>x.w[j][k]);
+ return[...x.w.map((w,i)=>({s:w[0]+'의 뜻은?',a:w[1],o:mix([w[1],...near(i,1)],hash(w[0]+'m')),x:w[0]+' = '+w[1]+'.'})),
+  ...x.w.map((w,i)=>({s:w[2],a:w[0],o:mix([w[0],...near(i,0)],hash(w[2])),x:w[3]}))]};
+const group=x=>x.items.flatMap((it,n)=>{
+ const top={ps:it.ps,au:it.ps?null:`audio/${x.id}-${n+1}.mp3`},scr=it.v&&it.v.map(v=>v[1]).join('\n');
+ if(it.o){const o=it.o.split('|');return[{...top,s:it.sc||'질문을 듣고 알맞은 대답을 고르세요. (Choice A, B, C 순서로 나와요)',ask:it.ask,h:1,a:o.find(z=>z[0]==='*').slice(1),o:o.map(z=>z.replace('*','')),x:it.x,n,last:1}]}
+ return it.q.map((q,j)=>({...one(q),...(j?{}:top),scr,n,last:j===it.q.length-1}))});
+const T={
+ g:{t:'문법',l:SHEETS.filter(x=>!x.w).map(x=>({...x,q:x.q.map(old)}))},
+ w:{t:'단어',l:SHEETS.filter(x=>x.w).map(x=>({...x,q:words(x)}))},
+ l:{t:'듣기',l:LISTENING.map(x=>({...x,q:group(x)}))},
+ r:{t:'읽기',l:READING.map(x=>({...x,q:group(x)}))},
+ t:{t:'실전',l:TESTS.map(x=>({...x,q:x.items?group(x):x.q.map(one)}))},
+ p:{t:'계획',l:[]}};
+const cur=()=>T[s.tab].l[s.at[s.tab]||0],key=(x,i)=>x.id+'-'+i,ans=(x,i)=>s.a[key(x,i)],good=(x,i)=>ans(x,i)===x.q[i].a;
+const shown=(x,i)=>x.min?!!s.d[x.id]:!!ans(x,i);
+const tally=x=>{let n=0,g=0;x.q.forEach((_,i)=>{if(ans(x,i)){n++;if(good(x,i))g++}});const t=x.q.length;return{n,g,t,done:x.min?!!s.d[x.id]:n===t,p:Math.round(g/t*100)}};
+const hi=t=>t.replace(/\*(.+?)\*/g,'<mark>$1</mark>');
+const pen=ok=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${ok?'M30 5C12 1 2 14 5 27c3 14 23 19 34 8C49 24 42 8 24 6':'M40 5L8 43'}"/></svg>`;
+
+const A=new Audio();A.preload='none';let src='';
+const mark=()=>document.querySelectorAll('.au').forEach(e=>{const on=e.dataset.au===src;e.querySelector('[data-p]').textContent=on&&!A.paused?'멈추기':'듣기';e.querySelector('i').style.width=on&&A.duration?A.currentTime/A.duration*100+'%':0;const b=e.querySelector('[data-sl]');b.setAttribute('aria-pressed',slow);b.textContent=slow?'천천히 켜짐':'천천히'});
+for(const e of['play','pause','timeupdate','ended'])A.addEventListener(e,mark);
+A.addEventListener('error',()=>{if(src)document.querySelectorAll('.au').forEach(e=>{if(e.dataset.au===src)e.querySelector('[data-er]').textContent='음성을 불러오지 못했어요. 새로고침해 보세요.'})});
+const hush=()=>{A.pause();src=''};
+function play(u){if(src===u&&!A.paused){A.pause();return}if(src!==u){src=u;A.src=u}A.playbackRate=A.defaultPlaybackRate=slow?.75:1;A.play().catch(()=>{})}
+
+function head(){
+ const l=T[s.tab].l,ds=l.map(tally),d=ds.filter(t=>t.done).length,all=Object.values(T).flatMap(z=>z.l),ad=all.filter(x=>tally(x).done).length,p=ad/all.length;
+ $('prog').textContent=l.length?`${T[s.tab].t} ${l.length}장 중 ${d}장, 전체 ${all.length}장 중 ${ad}장 끝냈어요.`:`전체 ${all.length}장 중 ${ad}장 끝냈어요.`;
+ $('ln').style.width=p*92+'%';$('pc').style.left=`calc(${p*92}% - 4px)`;
+ $('main').innerHTML=Object.entries(T).map(([k,v])=>`<button data-t="${k}" aria-current="${k===s.tab}">${v.t}</button>`).join('');
+ const sl=$('tabs').scrollLeft;$('tabs').style.display=l.length?'':'none';
+ $('tabs').innerHTML=l.map((x,c)=>`<button data-c="${c}" aria-current="${c===(s.at[s.tab]||0)}"><b>${c+1}장 <i>${ds[c].done?ds[c].p+'점':''}</i></b>${x.t}</button>`).join('');$('tabs').scrollLeft=sl;
+}
+function qh(x,i){
+ const q=x.q[i],v=ans(x,i),on=shown(x,i),ok=good(x,i),hid=q.h&&!on;
+ const st=(q.h&&q.ask&&on?q.ask:q.s).replace('___',`<u>${on?q.a:'&emsp;&emsp;&emsp;'}</u>`);
+ return `<div class="no">${i+1}${on?pen(ok):''}</div><p class="s">${st}</p><div class="ops${q.h&&on||q.o.some(o=>o.length>22)?' col':''}">${q.o.map((o,k)=>`<button data-k="${k}" class="${on?o===q.a?'ok':o===v?'no2':'':o===v?'sel':''}">${q.h?'ABC'[k]+(hid?'':'. '+o):o}</button>`).join('')}</div><p class="fb" aria-live="polite">${on?(ok?'맞았어요. ':v?`정답은 ${q.a.replace(/\.$/,'')}. `:`안 풀었어요. 정답은 ${q.a.replace(/\.$/,'')}. `)+q.x:''}</p>`;
+}
+const script=(x,n)=>{const g=x.q.map((q,i)=>[q,i]).filter(z=>z[0].n===n);return g[0][0].scr&&g.every(z=>shown(x,z[1]))?`<div class="scr"><b>대본</b><br>${g[0][0].scr.replace(/\n/g,'<br>')}</div>`:''};
+const body=x=>x.q.map((q,i)=>(q.au?`<div class="au" data-au="${q.au}"><button data-p class="pri" style="min-width:96px">듣기</button><button data-sl aria-pressed="false">천천히</button><span class="bar"><i></i></span><span data-er role="alert" style="flex-basis:auto"></span></div>`:'')+(q.ps?`<div class="ps" lang="en">${q.ps}</div>`:'')+`<section class="q" data-i="${i}">${qh(x,i)}</section>`+(q.last&&q.scr?`<div data-scr="${q.n}">${script(x,q.n)}</div>`:'')).join('');
+function foot(){
+ const x=cur(),t=tally(x),run=x.min&&s.e[x.id]&&!t.done;
+ document.querySelector('.end').style.display=x.min&&!run&&!t.done?'none':'';
+ $('st').innerHTML=t.done?(t.p===100?'참<br>잘했어요':t.p+'점'):t.n+' / '+t.t;
+ $('em').textContent=run?'다 풀었으면 제출하세요. 답은 제출하기 전까지 바꿀 수 있어요.':!t.done?'다 풀면 여기에 점수가 찍혀요.':t.p===100?'다 맞았어요. 다음 장으로 넘어가세요.':x.min?`${t.t}문제 중 ${t.g}개 맞았어요. 해설을 읽고, 약한 규칙은 문법이나 읽기 탭에서 다시 보세요.`:t.p>=70?'틀린 문제만 고치고 다음 장으로 넘어가세요.':'위의 개념을 한 번 더 읽고 틀린 문제를 고쳐 보세요.';
+ $('fix').style.display=!x.min&&t.n>t.g?'':'none';$('nx').textContent=run?'제출하기':'다음 장';$('re').style.display=run?'none':'';$('cy').style.display=run?'none':'';
+}
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function clock(){
+ clearInterval(tick);const x=cur();if(!x||!x.min||s.d[x.id]||!s.e[x.id])return;
+ const f=()=>{const n=Math.max(0,Math.ceil((s.e[x.id]-Date.now())/1000)),c=$('ck');if(!c)return;c.textContent=mmss(n);if(!n)submit()};f();tick=setInterval(f,500);
+}
+function submit(){clearInterval(tick);const x=cur();s.d[x.id]=1;delete s.e[x.id];save();draw();$('st').scrollIntoView({block:'center'})}
+function plan(){
+ const row=(n,h,a,b)=>`<div class="stage"><b>${n}</b><h3>${h}</h3><p>${a}</p><p style="color:var(--mut)">${b}</p></div>`;
+ $('plan').innerHTML=`<h2>850점까지 가는 길</h2>
+ <div class="goal" role="img" aria-label="990점 만점에서 출발 350점쯤, 목표 850점"><i></i><span style="left:35%">출발 350쯤</span><span style="left:86%">목표 850</span></div>
+ <p>세 단계로 나눠서 가요. 이 학습지는 1단계를 위한 것이에요. 단계마다 필요한 시간은 사람마다 달라서, 날짜보다 "다음으로 가는 기준"을 보고 넘어가세요.</p>
+ <div style="margin-top:20px">
+ ${row('1단계<br>550점','기초 공사','문법, 단어, 듣기, 읽기 탭을 끝내요. 틀린 문제는 100점이 될 때까지 고쳐요.','다음으로 가는 기준: 문법 16장을 다시 풀어 90점 이상, 실전 1장 12개 이상.')}
+ ${row('2단계<br>700점','양 늘리기','토익 단어책 한 권을 골라 하루 30개씩 외우고, 듣기 Part 2와 Part 5를 매일 풀어요. 일주일에 한 번 긴 글을 시간 재고 읽어요.','다음으로 가는 기준: 실전 2장 11개 이상, 공식 모의고사 듣기와 읽기 각각 100문제 중 65개쯤.')}
+ ${row('3단계<br>850점','실전 감각','일주일에 한 번 200문제를 2시간 동안 풀고, 틀린 이유를 적어요. 듣기 대본을 따라 말하고, 읽기는 끝까지 푸는 연습을 해요.','목표 감각: 듣기 100문제 중 85개쯤, 읽기 100문제 중 80개쯤. 점수 환산은 시험마다 조금씩 달라요.')}
+ </div>
+ <h2 style="margin:28px 0 14px">1단계 하루 40분</h2>
+ <div class="con" style="margin-top:0">
+ <div class="ex"><span><b>10분</b> 단어 한 장</span><span>어제 틀린 단어부터</span></div>
+ <div class="ex"><span><b>10분</b> 문법 한 장</span><span>개념을 소리 내어 읽고 풀기</span></div>
+ <div class="ex"><span><b>15분</b> 듣기 한 장</span><span>풀기 → 대본 보기 → 따라 말하기 3번</span></div>
+ <div class="ex"><span><b>5분</b> 틀린 문제 고치기</span><span>100점이 될 때까지</span></div></div>
+ <p>읽기 한 장은 이틀에 한 번이면 충분해요. 일요일에는 새 장을 풀지 말고, 일주일 동안 70점 아래였던 장을 다시 풀어요.</p>
+ <h2 style="margin:28px 0 14px">지금까지</h2>
+ <div class="con" style="margin:0">${Object.values(T).filter(v=>v.l.length).map(v=>{const d=v.l.map(tally).filter(t=>t.done);return`<div class="ex"><span>${v.t} ${v.l.length}장 중 ${d.length}장</span><span>${d.length?'평균 '+Math.round(d.reduce((a,t)=>a+t.p,0)/d.length)+'점':'아직 시작 전'}</span></div>`}).join('')}</div>`;
+}
+function draw(){
+ hush();head();const pl=s.tab==='p';$('plan').hidden=!pl;$('sheet').hidden=pl;if(pl){plan();return}
+ const x=cur(),wait=x.min&&!s.d[x.id]&&!s.e[x.id];
+ $('ct').textContent=((s.at[s.tab]||0)+1)+'장. '+x.t;$('ch').textContent=x.w?'오늘의 단어':x.min?'푸는 방법':'개념';$('cp').textContent=x.p;
+ $('ce').innerHTML=x.w?x.w.map(w=>`<div class="wd"><b lang="en">${w[0]}</b> ${w[1]}<p>${w[2].replace('___',`<mark>${w[0]}</mark>`)} ${w[3]}</p></div>`).join(''):(x.e||[]).map(e=>`<div class="ex"><span>${hi(e[0])}</span><span>${hi(e[1])}</span></div>`).join('')+(wait?`<button class="pri" id="go">${x.min}분 재고 시작하기</button>`:'');
+ $('qh').style.display=wait?'none':'';$('qs').innerHTML=wait?'':(x.min&&!s.d[x.id]?'<div class="clock"><span>남은 시간</span><span id="ck"></span></div>':'')+body(x);foot();clock();mark();
+}
+function near(){const b=$('tabs').children[s.at[s.tab]||0];if(b)$('tabs').scrollLeft=b.offsetLeft-$('tabs').offsetLeft-60}
+function go(c){clearTimeout(tm);s.at[s.tab]=c;save();draw();near();$('ct').scrollIntoView();$('ct').focus({preventScroll:true})}
+$('main').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;clearTimeout(tm);clearInterval(tick);s.tab=b.dataset.t;save();draw();near();$('main').querySelector('[aria-current=true]').focus({preventScroll:true})};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b)go(+b.dataset.c)};
+$('ce').onclick=e=>{if(e.target.id!=='go')return;const x=cur();s.e[x.id]=Date.now()+x.min*60000;save();draw();$('qh').scrollIntoView()};
+$('qs').onclick=e=>{
+ const au=e.target.closest('.au');
+ if(au){if(e.target.closest('[data-p]'))play(au.dataset.au);else if(e.target.closest('[data-sl]')){slow=!slow;A.playbackRate=A.defaultPlaybackRate=slow?.75:1;mark()}return}
+ const b=e.target.closest('[data-k]');if(!b)return;const x=cur(),el=b.closest('.q'),i=+el.dataset.i;if(shown(x,i))return;
+ s.a[key(x,i)]=x.q[i].o[+b.dataset.k];save();el.innerHTML=qh(x,i);head();foot();clearTimeout(tm);if(x.min)return;
+ const q=x.q[i];if(q.scr){const z=document.querySelector(`[data-scr="${q.n}"]`);if(z)z.innerHTML=script(x,q.n)}
+ const heard=q.au||q.scr;
+ tm=setTimeout(()=>{const n=[...document.querySelectorAll('.q')].find(z=>+z.dataset.i>i&&!ans(x,+z.dataset.i)),t=n&&x.q[+n.dataset.i].au?n.previousElementSibling:n;(t||$('st')).scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})},good(x,i)?(heard?2000:1000):(heard?5000:3500));
+};
+const clear=f=>{clearTimeout(tm);const x=cur();x.q.forEach((_,i)=>{if(f(i))delete s.a[key(x,i)]});delete s.d[x.id];delete s.e[x.id];save();draw();near();const n=[...document.querySelectorAll('.q')].find(z=>!ans(x,+z.dataset.i));(n||$('ct')).scrollIntoView({block:'center'})};
+$('fix').onclick=()=>clear(i=>!good(cur(),i));$('re').onclick=()=>clear(()=>true);
+$('nx').onclick=()=>{const x=cur();if(x.min&&s.e[x.id]&&!s.d[x.id])submit();else go(((s.at[s.tab]||0)+1)%T[s.tab].l.length)};
+$('cy').onclick=async()=>{
+ const w=[],l=[];Object.values(T).forEach(v=>v.l.forEach((x,c)=>{const t=tally(x);if(!t.n||x.min&&!t.done)return;l.push(`${v.t} ${c+1}장 ${x.t}: 푼 ${t.n}문제 중 ${t.g}개 정답`);x.q.forEach((q,i)=>{if(ans(x,i)&&!good(x,i))w.push(`${v.t} ${c+1}장 ${i+1}번 ${q.ask||q.s} (정답 ${q.a} / 내 답 ${ans(x,i)})`)})}));
+ try{await navigator.clipboard.writeText('하루 한 장 토익 결과예요.\n'+(l.join('\n')||'아직 푼 문제 없음')+'\n\n틀린 문제:\n'+(w.join('\n')||'없음'));$('em').textContent='복사했어요. Claude 채팅에 붙여 넣으세요.'}catch(e){$('em').textContent='복사가 막혔어요. 화면을 캡처해 주세요.'}
+};
+const start=d=>{
+ let v=d&&d.a?d:null;if(!v)try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
+ if(v&&v.a){s={tab:T[v.tab]?v.tab:'g',at:v.at||{},a:v.a,d:v.d||{},e:v.e||{}};
+  if(!v.at&&SHEETS[v.c]){const x=SHEETS[v.c];s.tab=x.w?'w':'g';s.at[s.tab]=T[s.tab].l.findIndex(z=>z.id===x.id)}
+  for(const k in s.at)if(!T[k]?.l[s.at[k]])delete s.at[k]}
+ draw();near()};
+const h=window.claude?.hot;h?.snapshot?.(()=>s);h?.ready?h.ready(start):start(h?.data);
+}
