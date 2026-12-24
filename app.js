@@ -30,12 +30,14 @@ const mine=list=>{const by=new Map;for(let[d,w,m]of list){w=FIX[w]||w;if(!by.has
    return{id:`m${d}-${k+1}`,ch:nm,t:`${nm}의 ${k+1}번째 묶음`,p:'소리 내어 두 번 읽고, 뜻을 손으로 가린 채 한 번 말해 본 다음 문제를 풀어요.',m:p,
     q:[...p.map(w=>({s:w[0],a:w[1],o:mix([w[1],...far(w,1).map(y=>y[1])],hash(w[0]+'m')),x:`${w[0]} = ${w[1]}`})),...p.map(w=>({s:w[1],a:w[0],o:mix([w[0],...far(w,2).map(y=>y[0])],hash(w[0]+'w')),x:`${w[0]} = ${w[1]}`}))]}})})};
 let my=typeof MYWORDS!=='undefined'?MYWORDS:null;const packed=!!my;if(!my)try{my=JSON.parse(localStorage.getItem(W))}catch(e){}
+const TALK=['술술 말했어요','더듬었어요','못 했어요'];
 const T={
  g:{t:'문법',l:[...SHEETS.filter(x=>!x.w).map(x=>({...x,ch:'0. 먼저 할 16장',q:x.q.map(old)})),...parse(GRAMMAR1),...parse(GRAMMAR2)]},
  w:{t:'단어',l:[...SHEETS.filter(x=>x.w).map(x=>({...x,ch:'기본 단어',q:words(x)})),...parse(VOCAB),...mine(my||[])]},
  l:{t:'듣기',l:LISTENING.map(x=>({...x,q:group(x)}))},
  r:{t:'읽기',l:READING.map(x=>({...x,q:group(x)}))},
  t:{t:'실전',l:TESTS.map(x=>({...x,q:x.items?group(x):x.q.map(one)}))},
+ o:{t:'오픽',l:OPIC.map(x=>({...x,talk:1,q:x.items.map(it=>({s:it.k,a:TALK[0],o:TALK,x:''}))}))},
  p:{t:'계획',l:[]}};
 const cur=()=>T[s.tab].l[s.at[s.tab]||0],key=(x,i)=>x.id+'-'+i,ans=(x,i)=>s.a[key(x,i)],good=(x,i)=>ans(x,i)===x.q[i].a;
 const shown=(x,i)=>x.min?!!s.d[x.id]:!!ans(x,i);
@@ -45,7 +47,7 @@ const hi=t=>t.replace(/\*(.+?)\*/g,'<mark>$1</mark>');
 const pen=ok=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${ok?'M30 5C12 1 2 14 5 27c3 14 23 19 34 8C49 24 42 8 24 6':'M40 5L8 43'}"/></svg>`;
 
 const A=new Audio();A.preload='none';let src='';
-const mark=()=>document.querySelectorAll('.au').forEach(e=>{const on=e.dataset.au===src;e.querySelector('[data-p]').textContent=on&&!A.paused?'멈추기':'듣기';e.querySelector('i').style.width=on&&A.duration?A.currentTime/A.duration*100+'%':0;const b=e.querySelector('[data-sl]');b.setAttribute('aria-pressed',slow);b.textContent=slow?'천천히 켜짐':'천천히'});
+const mark=()=>document.querySelectorAll('.au').forEach(e=>{const on=e.dataset.au===src;{const b=e.querySelector('[data-p]');b.textContent=on&&!A.paused?'멈추기':b.dataset.l||'듣기'};e.querySelector('i').style.width=on&&A.duration?A.currentTime/A.duration*100+'%':0;const b=e.querySelector('[data-sl]');b.setAttribute('aria-pressed',slow);b.textContent=slow?'천천히 켜짐':'천천히'});
 for(const e of['play','pause','timeupdate','ended'])A.addEventListener(e,mark);
 A.addEventListener('error',()=>{if(src)document.querySelectorAll('.au').forEach(e=>{if(e.dataset.au===src)e.querySelector('[data-er]').textContent='음성을 불러오지 못했어요. 새로고침해 보세요.'})});
 const hush=()=>{A.pause();src=''};
@@ -60,7 +62,7 @@ function head(){
  const now=l[s.at[s.tab]||0],G=[];l.forEach((x,c)=>{let g=G.find(z=>z.n===x.ch);if(!g)G.push(g={n:x.ch,c,k:0,d:0});g.k++;if(ds[c].done)g.d++});
  $('chap').hidden=G.length<2;document.querySelector('[for=chap]').hidden=G.length<2;$('impb').hidden=s.tab!=='w'||packed;$('pick').style.display=G.length<2&&$('impb').hidden?'none':'';if(s.tab!=='w')$('imp').hidden=true;
  $('chap').innerHTML=G.map(g=>`<option value="${g.c}">${esc(g.n)} (${g.d}/${g.k})</option>`).join('');if(now)$('chap').value=G.find(g=>g.n===now.ch).c;
- $('tabs').innerHTML=l.map((x,c)=>now&&x.ch!==now.ch?'':`<button data-c="${c}" aria-current="${c===(s.at[s.tab]||0)}"><b>${c+1}장 <i>${ds[c].done?ds[c].p+'점':''}</i></b>${esc(x.t)}</button>`).join('');$('tabs').scrollLeft=sl;
+ $('tabs').innerHTML=l.map((x,c)=>now&&x.ch!==now.ch?'':`<button data-c="${c}" aria-current="${c===(s.at[s.tab]||0)}"><b>${c+1}장 <i>${ds[c].done?x.talk?'완료':ds[c].p+'점':''}</i></b>${esc(x.t)}</button>`).join('');$('tabs').scrollLeft=sl;
 }
 function qh(x,i){
  const q=x.q[i],v=ans(x,i),on=shown(x,i),ok=good(x,i),hid=q.h&&!on;
@@ -68,13 +70,31 @@ function qh(x,i){
  return `<div class="no">${i+1}${on?pen(ok):''}</div><p class="s">${st}</p><div class="ops${q.h&&on||q.o.some(o=>o.length>22)?' col':''}">${q.o.map((o,k)=>`<button data-k="${k}" class="${on?o===q.a?'ok':o===v?'no2':'':o===v?'sel':''}">${q.h?'ABC'[k]+(hid?'':'. '+o):e(o)}</button>`).join('')}</div><p class="fb" aria-live="polite">${on?(ok?'맞았어요. ':v?`정답은 ${e(q.a).replace(/\.$/,'')}. `:`안 풀었어요. 정답은 ${q.a.replace(/\.$/,'')}. `)+e(q.x):''}</p>`;
 }
 const script=(x,n)=>{const g=x.q.map((q,i)=>[q,i]).filter(z=>z[0].n===n);return g[0][0].scr&&g.every(z=>shown(x,z[1]))?`<div class="scr"><b>대본</b><br>${g[0][0].scr.replace(/\n/g,'<br>')}</div>`:''};
-const body=x=>x.q.map((q,i)=>(q.au?`<div class="au" data-au="${q.au}"><button data-p class="pri" style="min-width:96px">듣기</button><button data-sl aria-pressed="false">천천히</button><span class="bar"><i></i></span><span data-er role="alert" style="flex-basis:auto"></span></div>`:'')+(q.ps?`<div class="ps" lang="en">${q.ps}</div>`:'')+`<section class="q" data-i="${i}">${qh(x,i)}</section>`+(q.last&&q.scr?`<div data-scr="${q.n}">${script(x,q.n)}</div>`:'')).join('');
+// 녹음은 이 페이지를 브라우저에서 바로 열었을 때만 됩니다
+const canRec=self===top&&!!navigator.mediaDevices?.getUserMedia&&!!window.MediaRecorder;let rec=null,left=0,tt=0;
+const auB=(u,l,c)=>`<div class="au" data-au="${u}"><button data-p data-l="${l}"${c?' class="pri"':''} style="min-width:112px">${l}</button><button data-sl aria-pressed="false">천천히</button><span class="bar"><i></i></span><span data-er role="alert"></span></div>`;
+const rate=(x,i)=>{const v=ans(x,i);return`<p style="margin:14px 0 8px">어땠나요?</p><div class="ops">${TALK.map((o,k)=>`<button data-r="${k}" aria-pressed="${o===v}" class="${o===v?'sel':''}">${o}</button>`).join('')}</div>`};
+const talk=x=>x.items.map((it,i)=>`<section class="tk" data-i="${i}"><h3>질문 ${i+1}</h3>${auB(`audio/${x.id}-${i+1}q.mp3`,'질문 듣기',1)}
+ <details><summary>질문 글로 보기</summary><p lang="en" style="font-size:18px">${it.k}</p><p style="color:var(--mut)">${it.h}</p></details>
+ <p>이 순서로 말해 보세요.</p><ol>${it.st.map(z=>`<li>${z}</li>`).join('')}</ol>
+ <div class="tools" style="align-items:center"><span class="big" data-tm>${mmss(it.sec)}</span><button data-go class="pri">말하기 시작</button>${canRec?'<button data-rec>녹음하며 시작</button>':''}</div><p data-tms aria-live="polite" style="color:var(--mut);margin-top:8px">${canRec?'녹음은 저장되거나 보내지지 않고, 다른 장으로 가면 지워져요.':'내 목소리를 다시 들으려면 휴대폰 녹음기를 켜고 말해 보세요.'}</p><div data-play></div>
+ <details><summary>예시 답변 (먼저 말해 본 뒤에 여세요)</summary>${auB(`audio/${x.id}-${i+1}a.mp3`,'예시 듣기')}<p lang="en" style="font-size:18px">${it.s}</p></details>
+ <div data-rate>${rate(x,i)}</div></section>`).join('');
+const halt=()=>{clearInterval(tt);tt=0;if(rec){const r=rec;rec=null;if(r.state!=='inactive')r.stop()}document.querySelectorAll('.tk [data-go]').forEach(b=>b.textContent='말하기 시작')};
+async function speak(el,withRec){
+ if(tt||rec){halt();el.querySelector('[data-tms]').textContent='멈췄어요. 예시 답변과 비교해 보세요.';return}
+ hush();const it=cur().items[+el.dataset.i],m=el.querySelector('[data-tms]'),c=el.querySelector('[data-tm]');
+ if(withRec)try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),r=new MediaRecorder(st),d=[];r.ondataavailable=e=>d.push(e.data);r.onstop=()=>{st.getTracks().forEach(z=>z.stop());const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(new Blob(d,{type:r.mimeType}));el.querySelector('[data-play]').replaceChildren(a)};if(!el.isConnected){st.getTracks().forEach(z=>z.stop());return}r.start();rec=r}catch(e){m.textContent='마이크를 쓸 수 없어요. 브라우저의 마이크 허용을 확인해 주세요.';return}
+ const end=Date.now()+it.sec*1000;el.querySelector('[data-go]').textContent='멈추기';m.textContent=rec?'녹음 중이에요. 영어로 말하세요.':'영어로 말하세요.';
+ const f=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=mmss(n);if(!n){halt();m.textContent='끝났어요. 예시 답변과 비교해 보세요.'}};f();tt=setInterval(f,250);
+}
+const body=x=>x.talk?talk(x):x.q.map((q,i)=>(q.au?`<div class="au" data-au="${q.au}"><button data-p class="pri" style="min-width:96px">듣기</button><button data-sl aria-pressed="false">천천히</button><span class="bar"><i></i></span><span data-er role="alert" style="flex-basis:auto"></span></div>`:'')+(q.ps?`<div class="ps" lang="en">${q.ps}</div>`:'')+`<section class="q" data-i="${i}">${qh(x,i)}</section>`+(q.last&&q.scr?`<div data-scr="${q.n}">${script(x,q.n)}</div>`:'')).join('');
 function foot(){
  const x=cur(),t=tally(x),run=x.min&&s.e[x.id]&&!t.done;
  document.querySelector('.end').style.display=x.min&&!run&&!t.done?'none':'';
- $('st').innerHTML=t.done?(t.p===100?'참<br>잘했어요':t.p+'점'):t.n+' / '+t.t;
- $('em').textContent=run?'다 풀었으면 제출하세요. 답은 제출하기 전까지 바꿀 수 있어요.':!t.done?'다 풀면 여기에 점수가 찍혀요.':t.p===100?'다 맞았어요. 다음 장으로 넘어가세요.':x.min?`${t.t}문제 중 ${t.g}개 맞았어요. 해설을 읽고, 약한 규칙은 문법이나 읽기 탭에서 다시 보세요.`:t.p>=70?'틀린 문제만 고치고 다음 장으로 넘어가세요.':'위의 개념을 한 번 더 읽고 틀린 문제를 고쳐 보세요.';
- $('fix').style.display=!x.min&&t.n>t.g?'':'none';$('nx').textContent=run?'제출하기':'다음 장';$('re').style.display=run?'none':'';$('cy').style.display=run?'none':'';
+ $('st').innerHTML=x.talk?(t.done?'참<br>잘했어요':t.n+' / '+t.t):t.done?(t.p===100?'참<br>잘했어요':t.p+'점'):t.n+' / '+t.t;
+ $('em').textContent=x.talk?(t.done?'끝까지 말했어요. 더듬은 질문은 내일 한 번 더 말해 보세요.':'말해 본 뒤 질문마다 "어땠나요?"를 눌러 주세요.'):run?'다 풀었으면 제출하세요. 답은 제출하기 전까지 바꿀 수 있어요.':!t.done?'다 풀면 여기에 점수가 찍혀요.':t.p===100?'다 맞았어요. 다음 장으로 넘어가세요.':x.min?`${t.t}문제 중 ${t.g}개 맞았어요. 해설을 읽고, 약한 규칙은 문법이나 읽기 탭에서 다시 보세요.`:t.p>=70?'틀린 문제만 고치고 다음 장으로 넘어가세요.':'위의 개념을 한 번 더 읽고 틀린 문제를 고쳐 보세요.';
+ $('fix').style.display=!x.talk&&!x.min&&t.n>t.g?'':'none';$('nx').textContent=run?'제출하기':'다음 장';$('re').style.display=run?'none':'';$('cy').style.display=run?'none':'';
 }
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function clock(){
@@ -96,9 +116,9 @@ function plan(){
  <h2 style="margin:28px 0 6px">오픽 AL 준비</h2>
  <p>오픽은 컴퓨터가 묻고 영어로 말하는 시험이고, AL이 가장 높은 등급이에요. 외운 답보다 자기 경험을 시제에 맞게, 자세하게, 끊기지 않고 말하는 힘을 봐요. 토익 문제만 풀어서는 늘지 않아서 말하기 연습이 따로 필요해요.</p>
  <div style="margin-top:14px">
- ${row('지금','소리 내기','듣기 장을 풀 때마다 대본을 세 번 따라 말해요. 문법 예문도 눈으로만 보지 말고 소리 내어 읽어요.','목표: 문장 하나를 멈추지 않고 말하기.')}
- ${row('토익<br>2단계','1분 말하기','집, 취미, 여행, 음악 같은 주제 하나로 매일 1분 말하고 녹음해요. 특히 과거형으로 "그때 무슨 일이 있었는지"를 이야기해요.','목표: 주제 열 개를 1분씩, 과거 이야기 다섯 개.')}
- ${row('토익<br>3단계~','돌발과 상황극','처음 듣는 질문에 2분 답하기, 전화로 문제 해결하기, 예전과 지금 비교하기를 연습해요.','목표: 과거, 현재, 미래를 섞어 2분 동안 자세히 말하기.')}
+ ${row('지금','소리 내기','오픽 탭 1장부터 일주일에 두 장씩 말해 봐요. 듣기 대본도 세 번 따라 말하고, 문법 예문도 눈으로만 보지 말고 소리 내어 읽어요.','목표: 문장 하나를 멈추지 않고 말하기.')}
+ ${row('토익<br>2단계','1분 말하기','오픽 탭 2~6장을 내 이야기로 바꿔 매일 1분 말하고 녹음해요. 특히 과거형으로 "그때 무슨 일이 있었는지"를 이야기해요.','목표: 주제 열 개를 1분씩, 과거 이야기 다섯 개.')}
+ ${row('토익<br>3단계~','돌발과 상황극','오픽 탭 7~12장으로 문제 해결 전화, 처음 듣는 질문, 의견 말하기를 연습해요. 시험 난이도는 5나 6을 많이 골라요.','목표: 과거, 현재, 미래를 섞어 2분 동안 자세히 말하기.')}
  </div>
  <h2 style="margin:28px 0 14px">지금 하루 1시간</h2>
  <div class="con" style="margin-top:0">
@@ -108,14 +128,14 @@ function plan(){
  <div class="ex"><span><b>5분</b> 틀린 문제 고치기</span><span>100점이 될 때까지</span></div></div>
  <p>읽기 한 장은 이틀에 한 번이면 충분해요. 일요일에는 새 장을 풀지 말고, 일주일 동안 70점 아래였던 장을 다시 풀어요.</p>
  <h2 style="margin:28px 0 14px">지금까지</h2>
- <div class="con" style="margin:0">${Object.values(T).filter(v=>v.l.length).map(v=>{const d=v.l.map(tally).filter(t=>t.done);return`<div class="ex"><span>${v.t} ${v.l.length}장 중 ${d.length}장</span><span>${d.length?'평균 '+Math.round(d.reduce((a,t)=>a+t.p,0)/d.length)+'점':'아직 시작 전'}</span></div>`}).join('')}</div>`;
+ <div class="con" style="margin:0">${Object.values(T).filter(v=>v.l.length).map(v=>{const d=v.l.map(tally).filter(t=>t.done);return`<div class="ex"><span>${v.t} ${v.l.length}장 중 ${d.length}장</span><span>${d.length?v.t==='오픽'?'말해 봤어요':'평균 '+Math.round(d.reduce((a,t)=>a+t.p,0)/d.length)+'점':'아직 시작 전'}</span></div>`}).join('')}</div>`;
 }
 function draw(){
- hush();head();const pl=s.tab==='p';$('plan').hidden=!pl;$('sheet').hidden=pl;if(pl){plan();return}
+ hush();halt();head();const pl=s.tab==='p';$('plan').hidden=!pl;$('sheet').hidden=pl;if(pl){plan();return}
  const x=cur(),wait=x.min&&!s.d[x.id]&&!s.e[x.id];
- $('ct').textContent=((s.at[s.tab]||0)+1)+'장. '+x.t;$('ch').textContent=x.w||x.m?'오늘의 단어':x.min?'푸는 방법':'개념';$('cp').textContent=x.p;
+ $('ct').textContent=((s.at[s.tab]||0)+1)+'장. '+x.t;$('ch').textContent=x.talk?'이렇게 말해요':x.w||x.m?'오늘의 단어':x.min?'푸는 방법':'개념';$('cp').textContent=x.p;
  $('ce').innerHTML=x.m?x.m.map(w=>`<div class="ex"><b lang="en" style="font-size:19px">${esc(w[0])}</b><span>${esc(w[1])}</span></div>`).join(''):x.w?x.w.map(w=>`<div class="wd"><b lang="en">${w[0]}</b> ${w[1]}<p>${w[2].replace('___',`<mark>${w[0]}</mark>`)} ${w[3]}</p></div>`).join(''):(x.e||[]).map(e=>`<div class="ex"><span>${hi(e[0])}</span><span>${hi(e[1])}</span></div>`).join('')+(wait?`<button class="pri" id="go">${x.min}분 재고 시작하기</button>`:'');
- $('qh').style.display=wait?'none':'';$('qs').innerHTML=wait?'':(x.min&&!s.d[x.id]?'<div class="clock"><span>남은 시간</span><span id="ck"></span></div>':'')+body(x);foot();clock();mark();
+ $('qh').style.display=wait?'none':'';$('qh').textContent=x.talk?'말하기':'문제';$('qs').innerHTML=wait?'':(x.min&&!s.d[x.id]?'<div class="clock"><span>남은 시간</span><span id="ck"></span></div>':'')+body(x);foot();clock();mark();
 }
 function near(){const b=$('tabs').querySelector('[aria-current=true]');if(b)$('tabs').scrollLeft=b.offsetLeft-$('tabs').offsetLeft-60}
 function go(c){clearTimeout(tm);s.at[s.tab]=c;save();draw();near();$('ct').scrollIntoView();$('ct').focus({preventScroll:true})}
@@ -136,6 +156,8 @@ $('ce').onclick=e=>{if(e.target.id!=='go')return;const x=cur();s.e[x.id]=Date.no
 $('qs').onclick=e=>{
  const au=e.target.closest('.au');
  if(au){if(e.target.closest('[data-p]'))play(au.dataset.au);else if(e.target.closest('[data-sl]')){slow=!slow;A.playbackRate=A.defaultPlaybackRate=slow?.75:1;mark()}return}
+ const k=e.target.closest('.tk');
+ if(k){const r=e.target.closest('[data-r]');if(e.target.closest('[data-go]'))speak(k);else if(e.target.closest('[data-rec]'))speak(k,true);else if(r){const x=cur(),i=+k.dataset.i;s.a[key(x,i)]=TALK[+r.dataset.r];save();k.querySelector('[data-rate]').innerHTML=rate(x,i);k.querySelector(`[data-r="${r.dataset.r}"]`).focus({preventScroll:true});const sl=$('tabs').scrollLeft;head();$('tabs').scrollLeft=sl;foot()}return}
  const b=e.target.closest('[data-k]');if(!b)return;const x=cur(),el=b.closest('.q'),i=+el.dataset.i;if(shown(x,i))return;
  s.a[key(x,i)]=x.q[i].o[+b.dataset.k];save();el.innerHTML=qh(x,i);head();foot();clearTimeout(tm);if(x.min)return;
  const q=x.q[i];if(q.scr){const z=document.querySelector(`[data-scr="${q.n}"]`);if(z)z.innerHTML=script(x,q.n)}
@@ -146,7 +168,7 @@ const clear=f=>{clearTimeout(tm);const x=cur();x.q.forEach((_,i)=>{if(f(i))delet
 $('fix').onclick=()=>clear(i=>!good(cur(),i));$('re').onclick=()=>clear(()=>true);
 $('nx').onclick=()=>{const x=cur();if(x.min&&s.e[x.id]&&!s.d[x.id])submit();else go(((s.at[s.tab]||0)+1)%T[s.tab].l.length)};
 $('cy').onclick=async()=>{
- const w=[],l=[];Object.values(T).forEach(v=>v.l.forEach((x,c)=>{const t=tally(x);if(!t.n||x.min&&!t.done)return;l.push(`${v.t} ${c+1}장 ${x.t}: 푼 ${t.n}문제 중 ${t.g}개 정답`);x.q.forEach((q,i)=>{if(ans(x,i)&&!good(x,i))w.push(`${v.t} ${c+1}장 ${i+1}번 ${q.ask||q.s} (정답 ${q.a} / 내 답 ${ans(x,i)})`)})}));
+ const w=[],l=[];Object.values(T).forEach(v=>v.l.forEach((x,c)=>{const t=tally(x);if(!t.n||x.min&&!t.done)return;if(x.talk){l.push(`오픽 ${c+1}장 ${x.t}: `+x.q.map((_,i)=>ans(x,i)||'아직').join(', '));return}l.push(`${v.t} ${c+1}장 ${x.t}: 푼 ${t.n}문제 중 ${t.g}개 정답`);x.q.forEach((q,i)=>{if(ans(x,i)&&!good(x,i))w.push(`${v.t} ${c+1}장 ${i+1}번 ${q.ask||q.s} (정답 ${q.a} / 내 답 ${ans(x,i)})`)})}));
  try{await navigator.clipboard.writeText('하루 한 장 토익 결과예요.\n'+(l.join('\n')||'아직 푼 문제 없음')+'\n\n틀린 문제:\n'+(w.join('\n')||'없음'));$('em').textContent='복사했어요. Claude 채팅에 붙여 넣으세요.'}catch(e){$('em').textContent='복사가 막혔어요. 화면을 캡처해 주세요.'}
 };
 const start=d=>{

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>하루 한 장 토익</title>
-<meta name="claude:search" content="토익 초급자를 위한 가벼운 한국어 학습지입니다. 문법, 단어, 듣기, 읽기, 실전, 계획 탭이 있고, 장마다 개념을 먼저 읽고 바로 아래 문제를 풉니다. 듣기는 영어 음성을 재생하고, 실전은 시간을 잽니다. 답을 누르면 빨간 색연필로 채점되고 다음 문제로 넘어갑니다. 노란 연필 모양 진도 표시가 있습니다. TOEIC worksheet, drill, quiz, listening, reading, vocabulary and grammar.">
+<meta name="claude:search" content="토익 초급자를 위한 가벼운 한국어 학습지입니다. 문법, 단어, 듣기, 읽기, 실전, 오픽, 계획 탭이 있고, 장마다 개념을 먼저 읽고 바로 아래 문제를 풉니다. 듣기는 영어 음성을 재생하고, 실전은 시간을 잽니다. 답을 누르면 빨간 색연필로 채점되고 다음 문제로 넘어갑니다. 노란 연필 모양 진도 표시가 있습니다. TOEIC worksheet, drill, quiz, listening, reading, vocabulary and grammar.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#201d18);--ink:light-dark(#2b2622,#f6efe2);--mut:light-dark(#6b6259,#bfb4a3);--sun:light-dark(#ffd93b,#5b4708);--pale:light-dark(#fff6cf,#352c14);--red:light-dark(#d9231d,#ff8078);--line:light-dark(#d8cfbf,#524a3d);--btn:light-dark(#2b2622,#ffd93b);--onbtn:light-dark(#fff,#2b2622)}
@@ -23,7 +23,7 @@ header{background:var(--sun)}
 .pen::before{content:"";position:absolute;left:0;right:0;top:44px;border-top:2px dashed var(--ink);opacity:.35}
 #ln{position:absolute;left:0;top:42px;height:5px;border-radius:3px;background:var(--ink);width:0;transition:width .5s}
 #pc{position:absolute;top:0;left:0;width:64px;height:46px;transition:left .5s}
-.main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:760px;margin:0 auto}
+.main{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:760px;margin:0 auto}
 .main button{font:19px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 2px;min-height:48px}
 .main [aria-current=true]{background:var(--bg)}
 .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:792px;margin:auto;padding:14px 16px 0}
@@ -63,6 +63,7 @@ header{background:var(--sun)}
 .au .bar{flex:1 1 120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.au .bar i{display:block;height:100%;width:0;background:var(--red)}
 .ps{white-space:pre-line;border:1.5px solid var(--ink);border-radius:4px;padding:16px 18px;margin:22px 0 6px;font-size:17px;line-height:1.6;overflow-wrap:anywhere}
 .scr{background:var(--pale);border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:16px}
+.tk{padding:22px 0;border-top:1.5px solid var(--line);scroll-margin-top:12px}.tk ol{margin:12px 0;padding-left:24px}.tk .big{font:34px/1 Jua,sans-serif;min-width:92px;text-align:center}.tk details{margin:14px 0}.tk summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--red)}.tk audio{width:100%;margin-top:8px}
 .ops.col{display:grid;gap:8px}
 .ops .sel{border:2.500px solid var(--ink);background:var(--pale);font-weight:700}
 .clock{position:sticky;top:0;z-index:2;background:var(--sun);border-radius:0 0 12px 12px;padding:10px 16px;font:22px/1.2 Jua,sans-serif;display:flex;justify-content:space-between}
@@ -85,5 +86,5 @@ header{background:var(--sun)}
 <div class="tools"><button id="nx" class="pri">다음 장</button><button id="fix">틀린 문제 고치기</button><button id="re">이 장 다시 풀기</button><button id="cy">결과 복사</button></div></div></div>
 <p style="font-size:14px;color:var(--mut)">듣기 음성은 컴퓨터가 만든 목소리입니다. 푼 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
 </div></main>
-<script src="sheets.js"></script><script src="grammar1.js"></script><script src="grammar2.js"></script><script src="mywords.js"></script><script src="listening.js"></script><script src="reading.js"></script>
+<script src="sheets.js"></script><script src="grammar1.js"></script><script src="grammar2.js"></script><script src="mywords.js"></script><script src="listening.js"></script><script src="reading.js"></script><script src="opic.js"></script>
 <script src="app.js"></script></body></html>
