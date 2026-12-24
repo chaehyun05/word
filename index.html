@@ -26,6 +26,9 @@ header{background:var(--sun)}
 .main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:760px;margin:0 auto}
 .main button{font:19px/1.2 Jua,"Apple SD Gothic Neo",sans-serif;border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 2px;min-height:48px}
 .main [aria-current=true]{background:var(--bg)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:792px;margin:auto;padding:14px 16px 0}
+.pick select{flex:1 1 200px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px}
+#imp textarea{width:100%;min-height:110px;font:16px/1.5 inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}#imp input{font-size:16px;max-width:100%;min-height:44px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:14px max(16px,calc((100vw - 760px)/2));border-bottom:1.5px solid var(--line)}
 .tabs button{flex:none;width:112px;text-align:left;padding:8px 10px;font-size:14px;line-height:1.35;display:grid;align-content:space-between}
 .tabs [aria-current=true]{background:var(--pale);border-color:var(--ink)}
@@ -37,6 +40,7 @@ header{background:var(--sun)}
 <div class="pen" aria-hidden="true"><div id="ln"></div><svg id="pc" viewBox="0 0 64 46"><g transform="rotate(-38 4 44)"><path d="M4 44l13-6v12z" fill="#f3d3a4"/><path d="M4 44l5-2.300v4.600z" fill="#2b2622"/><path d="M17 38h36v4H17z" fill="#ff9d2e"/><path d="M17 42h36v4H17z" fill="#f47c12"/><path d="M17 46h36v4H17z" fill="#cf5f05"/><path d="M53 38h5v12h-5z" fill="#b9bec4"/><path d="M58 38h4q5 6 0 12h-4z" fill="#f28ba0"/></g></svg></div>
 </div>
 <nav class="main" id="main" aria-label="과목 고르기" style="margin-top:14px"></nav></header>
+<div class="pick" id="pick"><label for="chap">묶음</label><select id="chap"></select><button id="impb">내 단어장 넣기</button></div>
 <nav class="tabs" id="tabs" aria-label="학습지 고르기"></nav>
 <style>
 .con{background:var(--pale);border-radius:16px;padding:20px clamp(16px,4vw,28px);margin:18px 0 30px}
@@ -72,7 +76,7 @@ header{background:var(--sun)}
 .st{font:26px/1.15 Jua,sans-serif;color:var(--red);border:4px solid var(--red);border-radius:50%;width:124px;height:124px;display:grid;place-content:center;text-align:center;transform:rotate(-9deg);flex:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}.pri{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
 </style>
-<main class="band"><div class="in" id="plan" hidden></div><div class="in" id="sheet">
+<main class="band"><div class="in" id="plan" hidden></div><section class="in con" id="imp" hidden><h3>내 단어장 넣기</h3><p>엑셀 파일을 고르거나, 엑셀에서 Day, 단어, 뜻 세 칸을 복사해 붙여 넣으세요. 이 브라우저에만 저장되고 인터넷에 올라가지 않아요.</p><label for="impf">엑셀 파일(.xlsx, .csv)</label><br><input type="file" id="impf" accept=".xlsx,.xls,.csv"><br><label for="impt">또는 붙여 넣기</label><textarea id="impt" placeholder="day1&#9;resume&#9;이력서"></textarea><div class="tools"><button class="pri" id="impgo">붙여 넣은 단어 저장</button><button id="impx">닫기</button></div><p id="impm" role="status" style="font-size:16px;margin:10px 0 0"></p></section><div class="in" id="sheet">
 <h2 id="ct" tabindex="-1" style="outline:0;scroll-margin-top:12px"></h2>
 <section class="con"><h3 id="ch">개념</h3><p id="cp"></p><div id="ce"></div></section>
 <h3 id="qh" style="margin-bottom:12px">문제</h3>
@@ -81,5 +85,5 @@ header{background:var(--sun)}
 <div class="tools"><button id="nx" class="pri">다음 장</button><button id="fix">틀린 문제 고치기</button><button id="re">이 장 다시 풀기</button><button id="cy">결과 복사</button></div></div></div>
 <p style="font-size:14px;color:var(--mut)">듣기 음성은 컴퓨터가 만든 목소리입니다. 푼 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
 </div></main>
-<script src="sheets.js"></script><script src="listening.js"></script><script src="reading.js"></script>
+<script src="sheets.js"></script><script src="grammar1.js"></script><script src="grammar2.js"></script><script src="mywords.js"></script><script src="listening.js"></script><script src="reading.js"></script>
 <script src="app.js"></script></body></html>
