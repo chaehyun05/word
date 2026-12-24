@@ -126,7 +126,7 @@ q The store ___ closes at nine, but today it closed at six. | usually/never/hard
 p 두 문장의 뜻을 잇는 부사예요. however 하지만, therefore 그러므로, besides/moreover 게다가, otherwise 안 그러면, instead 대신에, then 그러고 나서. 부사라서 두 문장을 혼자 붙일 수 없고, 마침표나 세미콜론(;) 뒤에 와요.
 e It was late; *therefore*, we left. | 늦어서 우리는 떠났다.
 q The room is small. ___, it is very clean. | However/Therefore/Otherwise | 반대 → However. 방은 작지만 아주 깨끗하다.
-q The road is closed. ___, you must take another way. | Therefore/However/Besides that not | 결과 → Therefore. 길이 막혔으니 다른 길로 가야 한다.
+q The road is closed. ___, you must take another way. | Therefore/However/Otherwise | 결과 → Therefore. 길이 막혔으니 다른 길로 가야 한다.
 q Please leave now. ___, you will miss your flight. | Otherwise/Therefore/Instead | 안 그러면 → Otherwise. 지금 나가세요. 안 그러면 비행기를 놓쳐요.
 q ___ it was raining, the game continued. | Although/However/Therefore | 두 문장을 붙이는 접속사가 필요 → Although. 비가 왔지만 경기는 계속됐다.
 @ xj8 | just, only, even, well, right | H13.6
@@ -268,7 +268,7 @@ p although, though, even though는 실제 일이고, even if는 "설령 ~라도"
 e *Even though* it is raining | 비가 오는데도 (실제로 옴)
 e *Even if* it rains | 설령 비가 오더라도 (모름)
 q ___ he is rich, he lives simply. | Even though/Even if not/Because | 실제 → Even though. 부자인데도 검소하게 산다.
-q I will go ___ it snows tomorrow. | even if/because/despite | 설령 → even if. 내일 눈이 와도 갈 것이다.
+q I will go ___ it snows tomorrow. | even if/during/despite | 설령 → even if. 내일 눈이 와도 갈 것이다.
 q I like coffee, ___ my sister likes tea. | while/unless/so that | 반면 → while. 나는 커피를, 언니는 차를 좋아한다.
 q Tired ___ she was, she kept working. | as/so/but | 형용사 + as + 주어 + 동사 = 비록 ~이지만. 피곤했지만 계속 일했다.
 @ xm9 | as의 여러 뜻 | U80 F13

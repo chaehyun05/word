@@ -48,7 +48,7 @@ p give, send, offer, show, buy 뒤에는 "사람 + 물건"이 와요. 순서를 
 e send *me the file* = send *the file to me* | 나에게 파일을 보내다
 e explain the rule *to us* (explain us 아님) | 우리에게 규칙을 설명하다
 q The company offered ___ a job. | her/to her/she | offer + 사람 + 물건. 회사는 그녀에게 일자리를 제안했다.
-q Please send the invoice ___ Mr. Moon. | to/for/at | send + 물건 + to 사람. 문 씨에게 청구서를 보내세요.
+q Please send the invoice ___ Mr. Moon. | to/of/at | send + 물건 + to 사람. 문 씨에게 청구서를 보내세요.
 q The guide explained the rules ___. | to us/us/we | explain + 물건 + to 사람. 안내인이 우리에게 규칙을 설명했다.
 q I bought a gift ___ my coworker. | for/to/of | buy + 물건 + for 사람. 동료에게 줄 선물을 샀다.
 @ xa7 | 목적어를 설명하는 말 | U6
@@ -113,7 +113,7 @@ q The company announced ___ it would hire 50 people. | that/what/about | 뒤 문
 p 주어와 목적어가 같은 사람이면 -self를 써요. 강조하려고 "직접"이라는 뜻으로 넣기도 하는데, 이때는 빼도 문장이 완전해요. by oneself는 "혼자서"예요.
 e She introduced *herself*. | 그녀는 자기를 소개했다.
 e I fixed it *myself*. | 내가 직접 고쳤다.
-q Mr. Ha hurt ___ while moving the desk. | himself/him/his | 하 씨가 자신을 다치게 함 → himself. 책상을 옮기다 다쳤다.
+q Mr. Ha hurt ___ while moving the desk. | himself/he/his | 하 씨가 자신을 다치게 함 → himself. 책상을 옮기다 다쳤다.
 q The president ___ answered the phone. | himself/his/him | 빼도 완전한 문장 → 강조의 himself. 사장이 직접 전화를 받았다.
 q She finished the work by ___. | herself/her/hers | by oneself = 혼자서. 그녀는 혼자 일을 끝냈다.
 q Please help ___ to some coffee. | yourself/your/yours | help yourself = 마음껏 드세요. 커피를 마음껏 드세요.
@@ -201,7 +201,7 @@ q He is an artist who ___ with glass. | works/work/working | an artist가 단수
 p 현재형은 습관, 사실, 정해진 시간표에 써요(usually, every day). 과거형은 끝난 일(yesterday, ago)이에요. 미래는 will, be going to, 이미 잡힌 약속은 be + -ing로도 말하고, be about to는 "막 ~하려고 하다"예요.
 e The train *leaves* at six. | 기차는 6시에 떠난다. (시간표)
 e I *am meeting* him tomorrow. | 내일 그를 만나기로 했다. (약속)
-q Our store usually ___ at ten. | opens/opened/is opening | usually → 현재형. 우리 가게는 보통 10시에 연다.
+q Our store usually ___ at ten. | opens/open/is opening | usually → 현재형. 우리 가게는 보통 10시에 연다.
 q The company ___ its name three years ago. | changed/changes/has changed | ago → 과거형. 회사는 3년 전에 이름을 바꿨다.
 q The new branch ___ next spring. | will open/opened/has opened | next spring → 미래. 새 지점은 내년 봄에 연다.
 q Hurry up. The movie is about ___. | to start/starting/start | be about to + 동사. 영화가 막 시작하려고 한다.
@@ -232,7 +232,7 @@ q By the end of this year, we ___ five stores. | will have opened/opened/had ope
 @ xd5 | 앞뒤 시제 맞추기 | H6.4
 p 앞의 동사가 과거면 뒤 절도 과거(would, was)나 had p.p.로 맞춰요. 앞이 현재면 뒤는 뜻에 맞게 어떤 시제든 괜찮아요. 변하지 않는 사실은 과거 뒤에서도 현재형을 쓸 수 있어요.
 e He *said* he *would* come. | 그는 오겠다고 말했다.
-q She said she ___ call me later. | would/will/can | said가 과거 → would. 그녀는 나중에 전화하겠다고 했다.
+q She said she ___ call me later. | would/has/is | said가 과거 → would. 그녀는 나중에 전화하겠다고 했다.
 q I thought the meeting ___ at two, but it was at three. | was/is/will be | thought가 과거 → was. 회의가 2시인 줄 알았다.
 q Mr. Gu says he ___ the client yesterday. | met/meets/meet | says가 현재라 뒤는 자유, yesterday → 과거. 구 씨는 어제 고객을 만났다고 한다.
 q They announced that they ___ a new model the following year. | would release/release/will be released | announced가 과거 → would. 이듬해 새 모델을 내겠다고 발표했다.
@@ -290,10 +290,10 @@ q She is used to ___ early. | getting up/get up/got up | be used to + -ing. 그�
 p give나 offer는 사람이 주어가 되어도 뒤에 물건이 남아요. 그래서 "뒤에 명사가 있으니 능동"이라고 단정하면 안 돼요. call, make, keep의 수동태 뒤에는 명사나 형용사가, ask와 allow의 수동태 뒤에는 to 동사가 남아요.
 e She *was given* a prize. | 그녀는 상을 받았다.
 e The door *was kept* open. | 문은 열린 채로 있었다.
-q Ms. Rho ___ a new position last week. | was offered/offered/offering | 제안을 받은 것 → 수동. 노 씨는 새 자리를 제안받았다.
+q Ms. Rho ___ a new position last week. | was offered/offers/offering | 제안을 받은 것 → 수동. 노 씨는 새 자리를 제안받았다.
 q Visitors are not allowed ___ photos. | to take/take/taking | be allowed to. 방문객은 사진을 찍을 수 없다.
 q The food must be kept ___. | cold/coldly/coldness | be kept + 형용사. 음식은 차갑게 보관해야 한다.
-q All staff ___ a bonus in December. | were given/gave/giving | 보너스를 받은 것 → 수동. 전 직원이 12월에 보너스를 받았다.
+q All staff ___ a bonus in December. | were given/given/giving | 보너스를 받은 것 → 수동. 전 직원이 12월에 보너스를 받았다.
 @ xf2 | 시제와 함께 쓰는 수동태 | U40
 p 조동사 뒤는 be p.p., 진행은 be being p.p., 완료는 have been p.p.예요. been과 being을 헷갈리지 마세요.
 e The road *is being repaired*. | 도로가 수리되는 중이다.
