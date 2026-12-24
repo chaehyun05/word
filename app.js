@@ -22,18 +22,22 @@ const parse=t=>{const L=[];let ch='',x;for(const l of t.split('\n')){const c=l[0
 // 내 단어장: [day, 단어, 뜻]. 같은 뜻이 겹치는 단어는 오답으로 쓰지 않습니다
 const W='toeic-mywords-v1',toks=m=>m.replace(/[(~)]/g,' ').split(/[,\s/]+/).filter(z=>z.length>1);
 const FIX={lagislation:'legislation',corporatiion:'corporation',epuipment:'equipment',curteous:'courteous',tighly:'tightly',conviniently:'conveniently',incrative:'lucrative',distributuion:'distribution',symtom:'symptom'};
-const mine=list=>{const by=new Map;for(let[d,w,m]of list){w=FIX[w]||w;if(!by.has(d))by.set(d,[]);by.get(d).push([w,m])}
+// 뜻이 비슷해서 함께 보기에 나오면 헷갈리는 말들
+const SYN=['급여 임금 월급','상품 물건 품목 제품','상품권 교환권 할인권','소포 배송 배달','업체 업자','정확한 정밀한','연구 조사 분석','개선 높이다 향상 강화','연회 연수회 세미나 강의 강좌','지출 비용 요금','수익 이익 매출 소득 수입','봉사료 팁','임대 대여 빌리다','추천 권하다 제안','적당한 적절한 적합한 알맞은 합리적인 이상적인 충분한','계약 합의','고장 오작동 결함 불량','거의 대략','서신 편지','후임 후계자','즉시 곧 신속','기술 기법 방법','등록 접수 신청','행사 의식 축제 축하','손님 고객 관객','통지 알리다 알림 안내','중요한 주요','창고 저장','경로 노선 지름길 우회','회사 기업 법인','판자 상자','의무 의무적','보수 수리 개조 수선','끝내다 마무리 완료 종료','조정 수정 바꾸다','상 상여금','예측 예상 예정','전문가 전문','어기다 위반','막다 방해','쓰레기 버리다','광고 홍보 판촉','이전 옮기다 전근','운송 화물','의사 의료','자주 가끔','공손한 예의','협력 공동 협동','목적 목표','휴게실 라운지','현재 지금 최근'].map(g=>g.split(' '));
+const like=(a,b)=>b.some(t=>a.some(u=>u.includes(t)||t.includes(u)))||SYN.some(g=>g.some(w=>a.some(t=>t.includes(w)))&&g.some(w=>b.some(t=>t.includes(w))));
+const mine=(list,pre='m',names)=>{const by=new Map;for(let[d,w,m]of list){w=FIX[w]||w;if(!by.has(d))by.set(d,[]);by.get(d).push([w,m])}
  return[...by].flatMap(([d,ws])=>{const n=Math.max(1,Math.round(ws.length/10)),z=Math.ceil(ws.length/n);
   return Array.from({length:n},(_,k)=>ws.slice(k*z,k*z+z)).filter(p=>p.length).map((p,k)=>{
-   const far=(w,i)=>{const a=toks(w[1]),got=[];for(const y of mix(ws,hash(w[0]+i))){if(y[0]===w[0]||toks(y[1]).some(t=>a.some(u=>u.includes(t)||t.includes(u)))||got.some(g=>g[0]===y[0]||g[1]===y[1]))continue;got.push(y);if(got.length===3)break}return got};
-   const nm=/^\d+$/.test(d)?`Day ${d}`:d;
-   return{id:`m${d}-${k+1}`,ch:nm,t:`${nm}의 ${k+1}번째 묶음`,p:'소리 내어 두 번 읽고, 뜻을 손으로 가린 채 한 번 말해 본 다음 문제를 풀어요.',m:p,
+   const far=(w,i)=>{const a=toks(w[1]),got=[];for(const y of mix(ws,hash(w[0]+i))){if(y[0]===w[0]||like(a,toks(y[1]))||got.some(g=>g[0]===y[0]||g[1]===y[1]))continue;got.push(y);if(got.length===3)break}return got};
+   const nm=names?`${d}일`:/^\d+$/.test(d)?`Day ${d}`:d;
+   return{id:`${pre}${d}-${k+1}`,own:!names,ch:names?names[d]:nm,t:`${nm}의 ${k+1}번째 묶음`,p:'소리 내어 두 번 읽고, 뜻을 손으로 가린 채 한 번 말해 본 다음 문제를 풀어요.',m:p,
     q:[...p.map(w=>({s:w[0],a:w[1],o:mix([w[1],...far(w,1).map(y=>y[1])],hash(w[0]+'m')),x:`${w[0]} = ${w[1]}`})),...p.map(w=>({s:w[1],a:w[0],o:mix([w[0],...far(w,2).map(y=>y[0])],hash(w[0]+'w')),x:`${w[0]} = ${w[1]}`}))]}})})};
 let my=typeof MYWORDS!=='undefined'?MYWORDS:null;const packed=!!my;if(!my)try{my=JSON.parse(localStorage.getItem(W))}catch(e){}
 const TALK=['술술 말했어요','더듬었어요','못 했어요'];
+const NM={},theme=[];{let d=0;for(const l of WORDS.split('\n'))if(l[0]==='#')NM[++d]=l.slice(2);else if(l.includes('|'))theme.push([String(d),...l.split('|')])}
 const T={
  g:{t:'문법',l:[...SHEETS.filter(x=>!x.w).map(x=>({...x,ch:'0. 먼저 할 16장',q:x.q.map(old)})),...parse(GRAMMAR1),...parse(GRAMMAR2)]},
- w:{t:'단어',l:[...SHEETS.filter(x=>x.w).map(x=>({...x,ch:'기본 단어',q:words(x)})),...parse(VOCAB),...mine(my||[])]},
+ w:{t:'단어',l:[...SHEETS.filter(x=>x.w).map(x=>({...x,ch:'기본 단어',q:words(x)})),...mine(theme,'n',NM),...parse(VOCAB),...mine(my||[])]},
  l:{t:'듣기',l:LISTENING.map(x=>({...x,q:group(x)}))},
  r:{t:'읽기',l:READING.map(x=>({...x,q:group(x)}))},
  t:{t:'실전',l:TESTS.map(x=>({...x,q:x.items?group(x):x.q.map(one)}))},
@@ -108,8 +112,8 @@ function plan(){
  <div class="goal" role="img" aria-label="990점 만점에서 출발 350점쯤, 목표 950점"><i></i><span style="left:35%">출발 350쯤</span><span style="left:92%">목표 950</span></div>
  <p>토익 네 단계를 차례로 밟고, 오픽은 2단계부터 함께 준비해요. 걸리는 시간은 사람마다 달라요. 날짜보다 "넘어가는 기준"을 보고 다음 단계로 가세요.</p>
  <div style="margin-top:20px">
- ${row('1단계<br>550점','뼈대 세우기','문법은 0번 묶음 16장부터, 그다음 1~8번 묶음. 단어는 Day 1~15. 듣기와 읽기 탭을 한 번씩 끝내요.','넘어가는 기준: 0번 묶음을 다시 풀어 90점 이상, 실전 1장 12개 이상.')}
- ${row('2단계<br>730점','문법과 단어 끝내기','문법 9~16번 묶음과 파트 5 어휘, 단어 Day 16~30. 외운 Day는 일주일 뒤 다시 풀어요. 일주일에 한 번 Part 7을 시간 재고 읽어요.','넘어가는 기준: 단어 어느 Day를 골라도 90점, 실전 2장 12개 이상.')}
+ ${row('1단계<br>550점','뼈대 세우기','문법은 0번 묶음 16장부터, 그다음 1~8번 묶음. 단어는 1~15일. 듣기와 읽기 탭을 한 번씩 끝내요.','넘어가는 기준: 0번 묶음을 다시 풀어 90점 이상, 실전 1장 12개 이상.')}
+ ${row('2단계<br>730점','문법과 단어 끝내기','문법 9~16번 묶음과 파트 5 어휘, 단어 16~30일. 외운 날은 일주일 뒤 다시 풀어요. 일주일에 한 번 Part 7을 시간 재고 읽어요.','넘어가는 기준: 단어는 어느 날을 골라도 90점, 실전 2장 12개 이상.')}
  ${row('3단계<br>860점','양과 속도','공식 문제집으로 넘어가요. 일주일에 200문제 한 세트를 2시간 재고 풀고, 틀린 이유를 단어, 문법, 못 들음, 시간 부족으로 나눠 적어요.','넘어가는 기준: 모의고사에서 읽기를 끝까지 풀고, 듣기와 읽기 각각 85개쯤.')}
  ${row('4단계<br>950점','실수 없애기','950점은 200문제에서 열 몇 개만 틀리는 점수예요. 듣기는 대본을 똑같은 속도로 따라 말하고, Part 5는 10분 안에 끝내서 Part 7 시간을 벌어요.','목표 감각: 듣기 95개 이상, 읽기 92개쯤. 점수 환산은 시험마다 조금씩 달라요.')}
  </div>
@@ -122,7 +126,7 @@ function plan(){
  </div>
  <h2 style="margin:28px 0 14px">지금 하루 1시간</h2>
  <div class="con" style="margin-top:0">
- <div class="ex"><span><b>20분</b> 단어 두 묶음</span><span>어제 틀린 단어부터. 이틀이면 Day 하나</span></div>
+ <div class="ex"><span><b>20분</b> 단어 두 묶음</span><span>어제 틀린 단어부터. 이틀이면 하루치 끝</span></div>
  <div class="ex"><span><b>20분</b> 문법 두 장</span><span>개념을 소리 내어 읽고 풀기</span></div>
  <div class="ex"><span><b>15분</b> 듣기 한 장</span><span>풀기 → 대본 보기 → 따라 말하기 3번</span></div>
  <div class="ex"><span><b>5분</b> 틀린 문제 고치기</span><span>100점이 될 때까지</span></div></div>
@@ -146,7 +150,7 @@ const put=rows=>{
  const L=[];for(const r0 of rows){const r=r0.map(z=>String(z??'').replace(/\s+/g,' ').trim());for(let i=0;i+2<r.length;i++){const d=r[i].match(/^(?:day\s*)?(\d+)(?:일차)?$/i);if(d&&/[a-z]/i.test(r[i+1])&&r[i+2]){L.push([d[1],r[i+1],r[i+2]]);break}}}
  if(!L.length){$('impm').textContent='단어를 찾지 못했어요. 한 줄에 Day, 단어, 뜻 순서로 있는지 확인해 주세요.';return}
  try{localStorage.setItem(W,JSON.stringify(L))}catch(e){$('impm').textContent='이 브라우저에 저장하지 못했어요.'}
- T.w.l=T.w.l.filter(x=>!x.m).concat(mine(L));$('imp').hidden=true;go(T.w.l.findIndex(x=>x.m));$('cp').textContent=`${L.length}단어를 넣었어요. `+$('cp').textContent};
+ T.w.l=T.w.l.filter(x=>!x.own).concat(mine(L));$('imp').hidden=true;go(T.w.l.findIndex(x=>x.own));$('cp').textContent=`${L.length}단어를 넣었어요. `+$('cp').textContent};
 $('impb').onclick=()=>{$('imp').hidden=!$('imp').hidden;$('impm').textContent=''};$('impx').onclick=()=>{$('imp').hidden=true};
 $('impgo').onclick=()=>put($('impt').value.split('\n').map(l=>l.split('\t')));
 $('impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('impm').textContent='읽는 중이에요.';
